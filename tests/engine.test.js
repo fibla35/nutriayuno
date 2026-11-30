@@ -96,6 +96,13 @@ ok(P.eta==='2027-03-21','Progreso: fecha estimada '+P.eta);
 P=E.progress([{d:'2026-11-29',w:88},{d:'bad',w:80},{d:'2026-11-01',w:90}],'',0.4);ok(P.n===2&&P.first.w===90&&P.goal===null,'Progreso: orden y datos inválidos');
 P=E.progress([{d:'2026-11-01',w:79}],80,0.4);ok(P.reached===true,'Progreso: objetivo alcanzado');
 ok(E.progress([],80,.4).n===0,'Progreso vacío');
+// 3e) Lista de la compra para pareja (gratis) y para 3-4 (Premium)
+{E.setInp({peso:82,altura:176,edad:42,sexo:'h',act:1.375,def:.2,ayuno:16});E.setSt({diet:[],pref:{},swaps:{},seed:5,personas:1,premium:false});E.compute();E.buildWeek();
+ const g=n=>{const o={};E.shopList().forEach(([,l])=>l.forEach(([, ,k,q])=>{o[k]=q}));return o},one=g();
+ E.setSt({personas:2});const two=g();ok(Object.keys(one).every(k=>two[k]===one[k]*2),'En pareja la lista no es el doble');
+ E.setSt({personas:3});const tf=g();ok(Object.keys(one).every(k=>tf[k]===one[k]*2),'Sin Premium, 3 personas no debe pasar de 2');
+ E.setSt({personas:3,premium:true});const tp=g();ok(Object.keys(one).every(k=>tp[k]===one[k]*3),'Con Premium, 3 personas debe ser el triple');
+ E.setSt({personas:1,premium:false})}
 // 4) Favoritos aparecen más
 E.setInp({peso:80,altura:178,edad:35,sexo:'h',act:1.375,def:.2,ayuno:0});E.compute();
 let favHits=0,base=0;for(let s=1;s<=200;s++){E.setSt({diet:[],pref:{merluza:'fav'},seed:s,swaps:{}});favHits+=E.buildWeek().flat().flatMap(m=>m.items).filter(x=>x[0]==='merluza').length;

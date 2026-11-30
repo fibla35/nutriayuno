@@ -413,7 +413,7 @@ function balance(meals,T,S){
  const each=fn=>meals.forEach(m=>m.items.forEach(x=>fn(x,F[x[0]],m)));
  const over=[
   ()=>each(x=>{if(x[0]==='aceite')x[1]=5}),
-  ()=>meals.forEach(m=>{m.items=m.items.filter(x=>F[x[0]].c!=='nut')}),
+  ()=>meals.forEach(m=>{m.items=m.items.filter(x=>F[x[0]].c!=='nut'||st.pref[x[0]]==='fav');m.items.forEach(x=>{if(F[x[0]].c==='nut')x[1]=10})}),
   ()=>{const cs=[];each((x,f)=>{if((f.c==='carb'||f.c==='des')&&!f.u)cs.push(x)});cs.forEach(x=>{const f=F[x[0]];x[1]=cl(r10(x[1]+diff()/cs.length/(f.k/100)),f.c==='des'?20:30,600)})},
   ()=>each((x,f)=>{if((f.c==='carb'||f.c==='des')&&f.u)x[1]=Math.max(f.u<=10?2:1,Math.round(x[1]/f.u)-1)*f.u}),
   ()=>each((x,f)=>{if(f.c==='lac'&&x[1]>100)x[1]=100}),
@@ -451,7 +451,7 @@ function buildWeek(){
  warns=[...new Set(warns)];return week;
 }
 function shopList(){
- const mult=st.premium?(+st.personas||1):1;const sum={};week.flat().forEach(m=>m.items.forEach(([k,g])=>{sum[k]=(sum[k]||0)+g*mult}));
+ const mult=Math.min(+st.personas||1,st.premium?4:2);const sum={};week.flat().forEach(m=>m.items.forEach(([k,g])=>{sum[k]=(sum[k]||0)+g*mult}));
  const clean=n=>n.replace(/ \((cocido|cocida|cocidos|cocidas|hidratada)\)/,'');
  return CATS.concat([['oil','Para cocinar']]).map(([c,n])=>[n,Object.keys(sum).filter(k=>F[k].c===c).map(k=>{const f=F[k],g=sum[k];let q;
   if(f.u&&(k==='huevos'||f.c==='des'||f.c==='carb'))q=`${Math.ceil(g/f.u)} ${Math.ceil(g/f.u)===1?f.s:f.pl}`;
@@ -693,7 +693,7 @@ if(hasDOM){
   const btns=it.secs?(tr.run?`<button class="btn" data-tr="done">Terminar ya</button>`:`<button class="btn" data-tr="go">Empezar</button>`):`<button class="btn" data-tr="done">Serie hecha</button>`;
   el.innerHTML=`${head}<div class="exi"><img src="${imgEx(it.k,tr.l)}" alt="${esc(it.name)}"></div><h3>${esc(it.name)}</h3><ol class="how" style="color:inherit;opacity:.9;text-align:left;max-width:520px">${HOW[it.k][tr.l].map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${work}<div class="actions">${btns}<button class="btn ghost" data-tr="close">Salir</button></div>`}
  function all(rebuild=true){read();compute();renderRes();if(rebuild)buildWeek();renderMenu();renderShop();renderEj();renderCats();renderProg();if(window.__NF){renderFavs();renderPersonas();renderRetos();renderStatsAdv();renderAjustes();scheduleAll()}save()}
- function showTab(t){st.tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['menu','gustos','ejer','compra','prog','ajustes'].forEach(x=>$('s-'+x).hidden=x!==t);if(t==='prog')drawChart();save()}
+ function showTab(t){st.tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));try{const sb=document.querySelector(`.tabs button[data-t="${t}"]`);sb&&sb.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}['menu','gustos','ejer','compra','prog','ajustes'].forEach(x=>$('s-'+x).hidden=x!==t);if(t==='prog')drawChart();save()}
  IDS.forEach(i=>$(i).addEventListener('input',()=>all(i!=='nivel')));
  document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.t)});
  $('days').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.day=+b.dataset.day;renderMenu();save()}});
@@ -736,7 +736,7 @@ if(hasDOM){
  function renderFavs(){const el=$('favs');if(!isP()){el.innerHTML=lockHTML('Guarda los menús que más te gusten y vuelve a ellos cuando quieras.');return}
   const L=st.favs||[];el.innerHTML=`<div class="card"><h3>Mis menús favoritos</h3><div class="tool"><input id="favName" type="text" maxlength="40" placeholder="Nombre, por ejemplo: Semana con pescado" aria-label="Nombre del menú"><button class="btn" id="favSave">Guardar este menú</button></div>${L.length?`<ul class="favl">${L.map((f,i)=>`<li><span><b>${esc(f.n)}</b><small>${esc(f.d)}</small></span><span><button class="mini" data-fload="${i}">Usar</button><button class="mini" data-fdel="${i}">Borrar</button></span></li>`).join('')}</ul>`:'<p class="small">Aún no has guardado ninguno. Cuando un menú te guste, ponle nombre y pulsa Guardar.</p>'}</div>`}
  /* --- Personas en la lista de la compra --- */
- function renderPersonas(){$('personas').innerHTML=[1,2,3,4].map(n=>`<button data-pers="${n}" aria-pressed="${(isP()?st.personas:1)===n}">${n} ${n===1?'persona':'personas'}${n>1&&!isP()?' 🔒':''}</button>`).join('')}
+ function renderPersonas(){const cur=Math.min(+st.personas||1,isP()?4:2);$('personas').innerHTML=[1,2,3,4].map(n=>`<button data-pers="${n}" aria-pressed="${cur===n}">${['Solo yo','En pareja','3 personas','4 personas'][n-1]}${n>2&&!isP()?' 🔒':''}</button>`).join('')+`<p class="small" style="flex-basis:100%;margin:4px 0 0">${cur===1?'Cantidades para tu menú de la semana.':`Cantidades de tu menú multiplicadas por ${cur}. Si alguien come bastante más o menos que tú, ajusta un poco a ojo.`}</p>`}
  /* --- Retos de 30 días --- */
  function renderRetos(){const el=$('retos'),hoy=today();
   el.innerHTML=`<h2 style="margin-top:28px">Retos de 30 días</h2><p class="help">Un pequeño reto diario que sube poco a poco. Marca cada día cuando lo hagas: si un día fallas, sigues por donde ibas.</p>`+(isP()?'':lockHTML('Elige un reto de 30 días y sigue tu avance día a día.'))+
@@ -777,7 +777,7 @@ if(hasDOM){
   $('premCard').innerHTML=`<div class="card prem"><h3>NutriAyuno Premium ${isP()?'<span class="ok">Activado ✓</span>':''}</h3><p class="help">Todo lo básico es gratis y lo seguirá siendo. Premium añade extras por un único pago de <b>${PRECIO}</b>, sin suscripción.</p>${premList()}
    <div class="actions">${isP()?'<p><b>¡Gracias por apoyar NutriAyuno!</b></p>':NATIVE?`<button class="btn" id="buyBtn">Desbloquear por ${PRECIO}</button><button class="mini" id="restoreBtn">Ya lo compré: restaurar</button>`:`<button class="btn" id="demoBtn">Probar Premium (demo)</button>`}${!NATIVE&&isP()?'<button class="mini" id="demoOff">Quitar la demo</button>':''}</div></div>`;
   $('temas').innerHTML=`<div class="card"><h3>Colores de la app ${isP()?'':'<span class="lk">Premium</span>'}</h3><div class="seg">${Object.entries(TEMAS).map(([k,t])=>`<button data-tema="${k}" aria-pressed="${(isP()?st.tema:'sol')===k}"><i class="sw2" style="background:${t[1]};border-color:${t[2]}"></i>${t[0]}</button>`).join('')}</div></div>`}
- const premList=()=>`<ul class="plist"><li><b>Menú para 2, 3 o 4 personas</b>: la lista de la compra se multiplica sola.</li><li><b>Menús favoritos</b>: guarda tus semanas preferidas y repítelas.</li><li><b>Retos de 30 días</b>: sentadillas, plancha, flexiones y pasos.</li><li><b>Estadísticas avanzadas</b>: IMC, porcentaje perdido, kilos al mes y entrenos por semana.</li><li><b>5 colores</b> para la app.</li></ul>`;
+ const premList=()=>`<ul class="plist"><li><b>Lista de la compra para 3 o 4 personas</b>: para toda la familia (en pareja es gratis).</li><li><b>Menús favoritos</b>: guarda tus semanas preferidas y repítelas.</li><li><b>Retos de 30 días</b>: sentadillas, plancha, flexiones y pasos.</li><li><b>Estadísticas avanzadas</b>: IMC, porcentaje perdido, kilos al mes y entrenos por semana.</li><li><b>5 colores</b> para la app.</li></ul>`;
  function openPrem(){$('premSheet').hidden=false;$('premSheetBody').innerHTML=`<h2>NutriAyuno Premium</h2><p>Un único pago de <b>${PRECIO}</b>. Sin suscripción y sin anuncios.</p>${premList()}<div class="actions">${NATIVE?`<button class="btn" id="buyBtn2">Desbloquear por ${PRECIO}</button>`:`<button class="btn" id="demoBtn2">Probar Premium (demo)</button>`}<button class="mini" data-closeprem>Ahora no</button></div>`}
  function setPremium(v,msg){st.premium=!!v;save();applyTheme();renderAll2();if(msg)toast(msg)}
  function renderAll2(){renderFavs();renderPersonas();renderRetos();renderStatsAdv();renderAjustes();renderShop()}
@@ -803,7 +803,7 @@ if(hasDOM){
   if(b.id==='favSave'){const n=($('favName').value||'').trim()||('Menú del '+fdate(today()));st.favs=(st.favs||[]).concat({n,d:fdate(today()),seed:st.seed,swaps:{...(st.swaps||{})}}).slice(-20);save();renderFavs();toast('Menú guardado');return}
   if(b.dataset.fload){const f=st.favs[+b.dataset.fload];st.seed=f.seed;st.swaps={...f.swaps};all();toast('Menú «'+f.n+'» cargado');return}
   if(b.dataset.fdel){st.favs.splice(+b.dataset.fdel,1);save();renderFavs();return}
-  if(b.dataset.pers){const n=+b.dataset.pers;if(n>1&&!isP()){openPrem();return}st.personas=n;save();renderPersonas();renderShop();return}
+  if(b.dataset.pers){const n=+b.dataset.pers;if(n>2&&!isP()){openPrem();return}st.personas=n;save();renderPersonas();renderShop();return}
   if(b.dataset.reto){const id=b.dataset.reto,s=st.retos[id]||(st.retos[id]={days:[]});if(!s.days.includes(today())&&s.days.length<30){s.days.push(today());save();renderRetos();toast(s.days.length===30?'¡Reto completado!':'Día '+s.days.length+' hecho')}return}
   if(b.dataset.retoreset){if(b.dataset.sure){delete st.retos[b.dataset.retoreset];save();renderRetos()}else{b.dataset.sure=1;b.textContent='Pulsa otra vez para confirmar'}return}
   if(b.dataset.tema){if(!isP()){openPrem();return}st.tema=b.dataset.tema;save();applyTheme();renderAjustes();return}
@@ -821,6 +821,13 @@ if(hasDOM){
  window.__NF={setPremium,openPrem,scheduleAll,isNative:()=>NATIVE};
  window.__TR=()=>tr;
  document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG')return;if(t.dataset.fb&&!t.dataset.tried){t.dataset.tried=1;t.src=t.dataset.fb}else t.classList.add('noimg')},true);
+ /* Flechas en los menús que se deslizan en horizontal */
+ function hArrows(el){if(!el||el.dataset.har)return;el.dataset.har=1;const box=document.createElement('div');box.className='hsc';el.parentNode.insertBefore(box,el);box.appendChild(el);
+  const mk=(c,t,d)=>{const b=document.createElement('button');b.type='button';b.className='har '+c;b.setAttribute('aria-label',t);b.innerHTML=d<0?'‹':'›';b.addEventListener('click',()=>el.scrollBy({left:d*el.clientWidth*.7,behavior:'smooth'}));box.appendChild(b);return b};
+  const L=mk('l','Ver anteriores',-1),Rr=mk('r','Ver más',1);
+  const up=()=>{const m=el.scrollWidth-el.clientWidth;L.hidden=el.scrollLeft<4;Rr.hidden=m<=4||el.scrollLeft>=m-4};
+  el.addEventListener('scroll',up,{passive:true});addEventListener('resize',up);new MutationObserver(up).observe(el,{childList:true,subtree:true});requestAnimationFrame(up);setTimeout(up,400);el.__har=up}
+ hArrows(document.querySelector('.tabs .wrap'));hArrows($('days'));
  applyTheme();initStore();all();showTab(st.tab||'menu');
 }
 /* Acceso para las pruebas automáticas */

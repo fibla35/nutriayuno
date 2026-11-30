@@ -82,6 +82,8 @@ with sync_playwright() as p:
                 check("'Me gusta todo' recupera todas las verduras habituales", on == normal, f"{on} de {normal}")
                 badge = pg.locator('.chip[data-f="kale"] .rb').count()
                 check("El kale lleva la etiqueta 'solo si lo marcas'", badge == 1)
+                n_ar = pg.evaluate("document.querySelectorAll('.hsc>.har').length")
+                check("Los menús horizontales tienen flechas", n_ar == 4, str(n_ar))
                 pg.fill("#buscar", "platano"); pg.wait_for_timeout(100)
                 vis = pg.locator("#cats .chip").all_inner_texts()
                 check("Buscador sin tildes encuentra 'Plátano'", any("Plátano" in v for v in vis), str(vis))
