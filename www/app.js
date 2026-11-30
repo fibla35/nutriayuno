@@ -157,11 +157,15 @@ let calc={},week=[],warns=[];
 /* ---------- Reglas de gustos y dietas ---------- */
 const blocked=()=>new Set(st.diet.flatMap(d=>(DIETS.find(x=>x[0]===d)||[0,0,[]])[2]));
 const fitsDiet=(k,b=blocked())=>!F[k].t.some(t=>b.has(t));
-const allowed=(k,b=blocked())=>fitsDiet(k,b)&&st.pref[k]!=='no';
+/* Ingredientes poco habituales: se pueden elegir, pero solo entran en el menú si los marcas como favoritos o si tu dieta los necesita */
+const RARO=new Set('tofu tempeh seitan sojat quinoa bulgur sarraceno fideosarroz kale papaya kefir chia yogsoja soja bavena pastasg pansg yogsl lechesl'.split(' '));
+const NEED={vegetariano:'tofu tempeh seitan sojat',vegano:'tofu tempeh seitan sojat soja bavena yogsoja',singluten:'pastasg pansg',sinlactosa:'yogsl lechesl'};
+const raroOk=k=>!RARO.has(k)||st.pref[k]==='fav'||st.diet.some(d=>(NEED[d]||'').split(' ').includes(k));
+const allowed=(k,b=blocked())=>fitsDiet(k,b)&&st.pref[k]!=='no'&&raroOk(k);
 function shuffle(arr,seed){const a=[...arr];let s=(seed*7919)%233280;for(let i=a.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function pool(cat,seed,b,filter=()=>true,label,fb=true){
  let l=Object.keys(F).filter(k=>F[k].c===cat&&filter(k)&&allowed(k,b));
- if(!l.length&&fb){l=Object.keys(F).filter(k=>F[k].c===cat&&filter(k)&&fitsDiet(k,b));if(l.length&&label)warns.push(`Has quitado ${label}; usamos los que encajan con tu dieta.`)}
+ if(!l.length&&fb){const base=Object.keys(F).filter(k=>F[k].c===cat&&filter(k)&&fitsDiet(k,b)),nr=base.filter(k=>st.pref[k]!=='no');l=nr.length?nr:base;if(l.length&&label)warns.push(`Has quitado ${label}; usamos los que encajan con tu dieta.`)}
  const fav=l.filter(k=>st.pref[k]==='fav');return shuffle(l.concat(fav,fav),seed+cat.length*31);
 }
 const pick=(a,i)=>a[((i%a.length)+a.length)%a.length];
@@ -628,7 +632,7 @@ if(hasDOM){
   $('gustoSum').innerHTML=`<b>${usable}</b> de ${ids.length} ingredientes en tu menú · <b>${favs}</b> favoritos`;
   $('cats').innerHTML=CATS.map(([c,n])=>{const ks=ids.filter(k=>F[k].c===c&&(!q||norm(F[k].n).includes(q)));if(!ks.length)return'';
    const on=ks.filter(k=>allowed(k,b)).length;
-   return`<div class="cat"><div class="cath">${ART.cat?ART.cat(c):''}<div><h3>${n}</h3><span class="small">${on} de ${ks.length} en el menú</span></div><div class="catb"><button class="mini" data-all="${c}">Me gusta todo</button><button class="mini" data-none="${c}">Nada</button></div></div><div class="chips">${ks.map(k=>{const ok=fitsDiet(k,b);return`<button class="chip" data-f="${k}" data-s="${ok?(st.pref[k]||''):''}" ${ok?'':'disabled title="No encaja con la dieta elegida"'}><img src="${imgIng(k)}" alt="" loading="lazy">${esc(F[k].n)}</button>`}).join('')}</div></div>`}).join('')||'<p>No hay ingredientes con ese nombre.</p>'}
+   return`<div class="cat"><div class="cath">${ART.cat?ART.cat(c):''}<div><h3>${n}</h3><span class="small">${on} de ${ks.length} en el menú</span></div><div class="catb"><button class="mini" data-all="${c}">Me gusta todo</button><button class="mini" data-none="${c}">Nada</button></div></div><div class="chips">${ks.map(k=>{const ok=fitsDiet(k,b);return`<button class="chip" data-f="${k}" data-s="${ok?(st.pref[k]||''):''}" ${ok?'':'disabled title="No encaja con la dieta elegida"'}><img src="${imgIng(k)}" alt="" loading="lazy">${esc(F[k].n)}${ok&&!raroOk(k)?'<small class="rb">solo si lo marcas</small>':''}</button>`}).join('')}</div></div>`}).join('')||'<p>No hay ingredientes con ese nombre.</p>'}
  function renderShop(){$('shop').innerHTML=shopList().map(([n,l])=>`<section><h3>${n}</h3><ul>${l.map(([a,b])=>`<li><span>${esc(a)}</span><em>${b}</em></li>`).join('')}</ul></section>`).join('')}
  function renderEj(){const l=+inp.nivel,d=st.dias;document.querySelectorAll('#diasEj button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===d));
   const map={3:['A','','B','','A','',''],4:['A','B','','A','B','',''],5:['A','B','M','A','B','','']}[d];
@@ -820,5 +824,5 @@ if(hasDOM){
  applyTheme();initStore();all();showTab(st.tab||'menu');
 }
 /* Acceso para las pruebas automáticas */
-if(typeof window!=='undefined')window.__EF={F,DIETS,PLANS,CATS,st,inp,compute,buildWeek,recipe,DISHES,photoFor,cano,RETOS,retoMeta,TEMAS,HOW,imgIng,imgEx,sessionPlan,progress,EX,SES,shopList,tot,blocked,fitsDiet,allowed,get week(){return week},get calc(){return calc},get warns(){return warns},setSt:o=>Object.assign(st,o),setInp:o=>Object.assign(inp,o)};
+if(typeof window!=='undefined')window.__EF={RARO,NEED,raroOk,F,DIETS,PLANS,CATS,st,inp,compute,buildWeek,recipe,DISHES,photoFor,cano,RETOS,retoMeta,TEMAS,HOW,imgIng,imgEx,sessionPlan,progress,EX,SES,shopList,tot,blocked,fitsDiet,allowed,get week(){return week},get calc(){return calc},get warns(){return warns},setSt:o=>Object.assign(st,o),setInp:o=>Object.assign(inp,o)};
 }

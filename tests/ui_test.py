@@ -33,6 +33,8 @@ with sync_playwright() as p:
                     total += len(res); bad += [r[0] for r in res if not r[1]]
                 for d in range(7):
                     pg.locator(".tabs button[data-t=menu]").click(); pg.locator(f'#days button[data-day="{d}"]').click(); pg.wait_for_timeout(250)
+                    pg.evaluate("document.querySelectorAll('#meals img').forEach(i=>i.loading='eager')")
+                    pg.wait_for_function("[...document.querySelectorAll('#meals img')].every(i=>i.complete)", timeout=8000)
                     res = pg.evaluate("[...document.querySelectorAll('#meals img')].map(i=>[i.getAttribute('src'),i.complete&&i.naturalWidth>0])")
                     total += len(res); bad += [r[0] for r in res if not r[1]]
                 check(f"Todas las fotos visibles cargan ({total} comprobadas)", not bad, str(bad[:5]))
@@ -76,7 +78,10 @@ with sync_playwright() as p:
                 check("Quitar todas las verduras muestra aviso", "verduras" in w, w[:80])
                 pg.locator('button[data-all="veg"]').click()
                 on = pg.evaluate("Object.keys(__EF.F).filter(k=>__EF.F[k].c==='veg'&&__EF.allowed(k)).length")
-                check("'Me gusta todo' recupera todas las verduras", on == 25, str(on))
+                normal = pg.evaluate("Object.keys(__EF.F).filter(k=>__EF.F[k].c==='veg'&&!__EF.RARO.has(k)).length")
+                check("'Me gusta todo' recupera todas las verduras habituales", on == normal, f"{on} de {normal}")
+                badge = pg.locator('.chip[data-f="kale"] .rb').count()
+                check("El kale lleva la etiqueta 'solo si lo marcas'", badge == 1)
                 pg.fill("#buscar", "platano"); pg.wait_for_timeout(100)
                 vis = pg.locator("#cats .chip").all_inner_texts()
                 check("Buscador sin tildes encuentra 'Plátano'", any("Plátano" in v for v in vis), str(vis))

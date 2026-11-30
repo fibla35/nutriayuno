@@ -28,7 +28,7 @@ E.setInp({peso:70,altura:170,edad:16,sexo:'h'});c=E.compute();ok(c.t===Math.roun
 
 // 3) Menús en miles de combinaciones
 const diets=E.DIETS.map(d=>d[0]),fasts=[0,12,14,16,18];
-let menus=0,maxDev=0,devs=[],recipes=0,conFoto=0,sinFoto=0,favChecks=0;const dishes=new Set();const protRatio=[];
+let rareSeen=0,menus=0,maxDev=0,devs=[],recipes=0,conFoto=0,sinFoto=0,favChecks=0;const dishes=new Set();const protRatio=[];
 for(let n=0;n<+(process.env.N||1500);n++){
  const sexo=R()<.5?'h':'m',peso=Math.round(50+R()*90),altura=Math.round(150+R()*45),edad=Math.round(18+R()*55);
  const inp={peso,altura,edad,sexo,act:[1.2,1.375,1.55,1.725][Math.floor(R()*4)],def:[.15,.2,.25][Math.floor(R()*3)],ayuno:fasts[n%5]};
@@ -48,6 +48,9 @@ for(let n=0;n<+(process.env.N||1500);n++){
   const dis=all.filter(([k])=>pref[k]==='no'&&k!=='aceite').map(x=>x[0]);
   // un ingrediente rechazado solo puede aparecer si se rechazó TODO su grupo apto para la dieta
   ok(dis.every(k=>!ids.some(j=>F[j].c===F[k].c&&E.fitsDiet(j,b)&&pref[j]!=='no')),`${tag} d${d}: usa algo que no te gusta: ${dis}`);
+  // poco habituales (tofu, soja texturizada…): solo si son favoritos, si la dieta los necesita o si no queda nada más en su grupo
+  const rar=all.filter(([k])=>E.RARO.has(k)&&!E.raroOk(k)).map(x=>x[0]);
+  ok(rar.every(k=>!ids.some(j=>F[j].c===F[k].c&&E.allowed(j,b))),`${tag} d${d}: usa un ingrediente poco habitual sin marcarlo: ${rar}`);rareSeen+=all.filter(([k])=>E.RARO.has(k)).length;
   const dev=(t.k-c.t)/c.t;devs.push(dev);maxDev=Math.max(maxDev,Math.abs(dev));
   ok(Math.abs(dev)<=0.06,`${tag} d${d}: ${Math.round(t.k)} kcal vs objetivo ${c.t} (${(dev*100).toFixed(1)}%)`+(process.env.DEBUG?"\n"+day.map(m=>m.n+": "+m.items.map(x=>x.join(" ")).join(", ")).join("\n")+"\n prefs liked:"+ids.filter(k=>pref[k]!=="no"&&E.fitsDiet(k,b)).join(","):""));
   if(!diet.includes('vegano'))protRatio.push(t.p/c.p);

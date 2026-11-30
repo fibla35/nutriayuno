@@ -136,6 +136,8 @@ table.pt{width:100%;border-collapse:collapse;font-size:15px}.pt td,.pt th{paddin
 .mosaic{display:grid!important;grid-template-columns:1fr 1fr;gap:4px;padding:6px;background:#fff!important;border:1.5px solid var(--line)}.mosaic img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
 .th{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#fff;border:1px solid var(--line);flex:none}
 .chip{display:inline-flex;align-items:center;gap:8px;padding-left:6px}
+.chip .rb{font-size:11px;font-weight:600;color:inherit;opacity:.8;background:var(--line);border-radius:999px;padding:1px 7px;margin-left:2px;white-space:nowrap}
+.chip[data-s="fav"] .rb{display:none}
 .chip img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#fff;flex:none}
 .chip:disabled img{filter:grayscale(1)}
 .exi img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}
