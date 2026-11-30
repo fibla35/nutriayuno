@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">NutriAyuno</string>
+    <string name="title_activity_main">NutriAyuno</string>
+    <string name="package_name">com.fibla.nutriayuno</string>
+    <string name="custom_url_scheme">com.fibla.nutriayuno</string>
+</resources>

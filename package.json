@@ -1,0 +1,19 @@
+{
+  "name": "nutriayuno",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NutriAyuno: menús en déficit, ayuno intermitente y calistenia",
+  "scripts": { "sync": "npx cap sync android" },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/local-notifications": "^8.0.0",
+    "@capacitor/share": "^8.0.0",
+    "@capacitor/splash-screen": "^8.0.0",
+    "@capacitor/status-bar": "^8.0.0",
+    "@capacitor-community/in-app-review": "*",
+    "cordova-plugin-purchase": "^13.20.0"
+  },
+  "devDependencies": { "@capacitor/cli": "^8.0.0", "@capacitor/assets": "^3.0.5" }
+}

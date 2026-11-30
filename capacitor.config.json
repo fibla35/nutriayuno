@@ -1,0 +1,11 @@
+{
+  "appId": "com.fibla.nutriayuno",
+  "appName": "NutriAyuno",
+  "webDir": "www",
+  "android": { "adjustMarginsForEdgeToEdge": "force" },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 1200, "launchAutoHide": false, "backgroundColor": "#FECC1B", "showSpinner": false },
+    "LocalNotifications": { "smallIcon": "ic_stat_nutriayuno", "iconColor": "#D9461F" },
+    "StatusBar": { "backgroundColor": "#FFD23F", "style": "LIGHT", "overlaysWebView": false }
+  }
+}

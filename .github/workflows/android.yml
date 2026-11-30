@@ -1,0 +1,89 @@
+name: Android (APK + AAB)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.KEYSTORE_BASE64 != '' }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Comprobar el motor (pruebas)
+        run: node tests/engine.test.js
+
+      - name: Copiar la app web al proyecto Android
+        run: npx cap sync android
+
+      - name: Poner la clave de firma (desde los secretos de GitHub)
+        if: env.HAS_KEY == 'true'
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > android/app/nutriayuno.keystore
+
+      - name: Compilar APK y AAB firmados
+        if: env.HAS_KEY == 'true'
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease bundleRelease --no-daemon --stacktrace
+
+      - name: Compilar APK de prueba (sin clave todavía)
+        if: env.HAS_KEY != 'true'
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Preparar archivos
+        id: files
+        run: |
+          VN=$(grep -oP 'versionName "\K[^"]+' android/app/build.gradle)
+          VC=$(grep -oP 'versionCode \K[0-9]+' android/app/build.gradle)
+          echo "vn=$VN" >> $GITHUB_OUTPUT
+          echo "vc=$VC" >> $GITHUB_OUTPUT
+          mkdir -p out
+          if [ "$HAS_KEY" = "true" ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk "out/NutriAyuno-$VN.apk"
+            cp android/app/build/outputs/bundle/release/app-release.aab "out/NutriAyuno-$VN-GooglePlay.aab"
+          else
+            cp android/app/build/outputs/apk/debug/app-debug.apk "out/NutriAyuno-$VN-prueba.apk"
+          fi
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NutriAyuno-${{ steps.files.outputs.vn }}
+          path: out/*
+
+      - name: Publicar en Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.files.outputs.vn }}-${{ github.run_number }}
+          name: NutriAyuno ${{ steps.files.outputs.vn }} (código ${{ steps.files.outputs.vc }}) · compilación ${{ github.run_number }}
+          body: |
+            - **NutriAyuno-….apk**: para instalar y probar en tu móvil.
+            - **NutriAyuno-…-GooglePlay.aab**: el archivo que se sube a Google Play Console (solo sale cuando están puestos los secretos de la clave de firma).
+            Antes de subir una versión nueva a Google Play, hay que aumentar `versionCode` en android/app/build.gradle.
+          files: out/*

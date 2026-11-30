@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NutriAyuno</title>
+<link rel="icon" href="img/icono-a.png">
+<link rel="apple-touch-icon" href="img/icono-a.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,800;62..125,900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: directo, de entrenador de barrio; claro y práctico
+   IDEA: la pizarra del gimnasio + la etiqueta del mercado
+   PICTURE: la propia herramienta: perfil a la izquierda, cifra objetivo enorme a la derecha
+   COLOUR and TYPE: amarillo pizarra, negro tinta, tomate de acento; Archivo condensada 900
+   LAYOUT: banda amarilla con perfil+resultado, luego pestañas: menú, ejercicio, compra */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f3f1ec);--mut:light-dark(#5d5d5a,#a9a6a0);--line:light-dark(#e3e1dc,#2c2c2c);--soft:light-dark(#f6f5f1,#1b1b1b);--sun:light-dark(#ffd23f,#e9b90f);--onsun:#141414;--tom:light-dark(#d9461f,#ff7a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-stretch:75%;font-weight:900;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,52px)}h2{font-size:clamp(26px,3.5vw,34px)}h3{font-size:20px;font-weight:800}
+.top{background:var(--sun);color:var(--onsun)}
+.top p.lead{margin:6px 0 22px;max-width:60ch;font-size:17px}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:stretch}
+.panel{background:#fff;color:#141414;border-radius:14px;padding:clamp(16px,2.4vw,26px);box-shadow:0 2px 0 #141414}
+:root[data-theme=dark] .panel{background:#1b1b1b;color:#f3f1ec}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .panel{background:#1b1b1b;color:#f3f1ec}}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--tom);outline-offset:2px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button,.chip{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true],.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.res{display:flex;flex-direction:column;gap:14px}
+.big{font-stretch:75%;font-weight:900;font-size:clamp(64px,11vw,120px);line-height:.9;letter-spacing:-.02em}
+.big small{font-size:.28em;font-weight:800;letter-spacing:0}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kv div{border-top:2px solid currentColor;padding-top:6px}
+.kv b{display:block;font-size:22px;font-stretch:80%;font-weight:800;white-space:nowrap}
+.kv span{font-size:13px}
+.bar{height:14px;border-radius:7px;background:light-dark(#eceae4,#2c2c2c);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.mac{display:grid;gap:8px}.mac .row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5em;gap:10px;align-items:center;font-size:14px}
+.mac .row b{text-align:right;white-space:nowrap}
+.note{font-size:14px;padding:10px 12px;border-radius:10px;background:light-dark(#fff1ec,#2a1a14);border-left:4px solid var(--tom)}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1.5px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
+.tabs button{font:inherit;font-weight:800;font-stretch:80%;font-size:17px;min-height:52px;padding:0 16px;background:none;border:0;border-bottom:4px solid transparent;color:var(--mut);cursor:pointer;flex:none}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--tom)}
+.sec[hidden]{display:none}
+.cats{display:grid;gap:18px}
+.cats h3{margin-bottom:8px}.chips{display:flex;flex-wrap:wrap;gap:8px}
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:16px 0}
+.days button{flex:none;min-width:64px}
+.meals{display:grid;gap:14px}
+.meal{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:14px;padding:16px 0;border-top:1.5px solid var(--line)}
+.meal .t{font-stretch:75%;font-weight:900;font-size:30px;line-height:1;white-space:nowrap}
+.meal .t span{display:block;font-size:14px;font-weight:600;font-stretch:100%;color:var(--mut);margin-top:6px;white-space:normal}
+.meal ul{list-style:none;margin:8px 0 0;padding:0}
+.meal li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.meal li em{font-style:normal;color:var(--mut);text-align:right;flex:none;max-width:9.5em}
+.meal li .fi{flex:1 1 auto;min-width:0}
+.how{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--mut)}.how li{margin:2px 0}.how .no{color:var(--tom)}
+.tot{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mut);margin-top:8px}
+.tot b{color:var(--ink)}
+.daysum{display:flex;flex-wrap:wrap;gap:10px 24px;padding:14px 16px;background:var(--soft);border-radius:12px;font-size:15px}
+.daysum b{font-size:20px;font-stretch:80%}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;font-weight:700;min-height:44px;padding:8px 18px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.alt{background:var(--sun);color:var(--onsun)}
+.sched{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:14px 0 24px}
+.sched div{padding:10px 8px;border-radius:10px;background:var(--soft);font-size:13px;text-align:center}
+.sched div b{display:block;font-size:18px;font-stretch:80%}
+.sched .on{background:var(--ink);color:var(--bg)}
+.sess{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.ex{padding:12px 0;border-top:1.5px solid var(--line)}
+.ex .h{display:flex;justify-content:space-between;gap:4px 12px;font-weight:800;flex-wrap:wrap}
+.ex .h em{font-style:normal;white-space:nowrap;color:var(--tom)}
+.ex p{margin:4px 0 0;font-size:14px;color:var(--mut)}
+.shop{columns:3 260px;column-gap:28px}
+.shop section{break-inside:avoid;margin-bottom:20px}
+.shop li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.shop li em{font-style:normal;color:var(--mut);text-align:right;white-space:nowrap}
+.shop ul{list-style:none;margin:6px 0 0;padding:0}
+.small{font-size:13px;color:var(--mut)}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:24px;align-items:center}
+.hrow .art img{width:100%;height:200px;object-fit:cover;object-position:72% 50%;border-radius:16px;box-shadow:0 2px 0 #141414;display:block}
+.hrow .logo{width:56px;height:56px;border-radius:13px;vertical-align:middle;margin-right:12px;box-shadow:0 2px 0 #141414}
+.chip[data-s=fav]{background:var(--tom);border-color:var(--tom);color:#fff;font-weight:700}
+.chip[data-s=fav]::before{content:"\2665  "}
+.chip[data-s=no]{text-decoration:line-through;color:var(--mut);border-style:dashed;background:var(--soft)}
+.chip[data-s=no]::before{content:"\2715  "}
+.chip:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.legend .chip{white-space:nowrap;display:inline-block;cursor:default;min-height:32px;padding:4px 12px;font-size:14px}
+.tool{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.tool input{max-width:340px}
+.cat{padding-top:14px;border-top:1.5px solid var(--line)}
+.cath{display:flex;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.cath .catb{margin-left:auto;display:flex;gap:6px}
+.ico{width:48px;height:48px;flex:none}
+.mini{font:inherit;font-size:14px;min-height:44px;padding:4px 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.fi{display:inline-flex;align-items:center;gap:8px}.fi svg{width:10px;height:10px;flex:none}
+.ex{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:center}
+.exi{background:var(--soft);border-radius:12px;padding:6px}.exi svg{width:120px;height:75px;display:block}
+.help{font-size:15px;color:var(--mut);max-width:75ch;margin:8px 0 14px}
+.help b{color:var(--ink)}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.mh b{font-size:17px;font-weight:800}
+.rec{margin-top:10px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px}
+.rec summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.rec ol{margin:0 0 12px;padding-left:22px}.rec li{border:0;display:list-item;padding:4px 0}
+.trainer{margin:18px 0;padding:clamp(16px,3vw,28px);border-radius:16px;background:var(--ink);color:var(--bg);display:grid;gap:14px;justify-items:center;text-align:center}
+.trainer .exi{background:var(--bg);width:min(100%,360px)}.trainer .exi svg{width:100%;height:auto}
+.trainer .clock{font-stretch:75%;font-weight:900;font-size:clamp(64px,14vw,120px);line-height:.9}
+.trainer .actions{justify-content:center}
+.trainer .btn{background:var(--sun);color:#141414;font-size:18px;min-height:52px;padding:10px 24px}
+.trainer .btn.ghost{background:transparent;color:var(--bg);border:1.5px solid currentColor}
+.pform{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.pform label.f{width:180px}
+.pstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
+.pstats div{background:var(--soft);border-radius:12px;padding:12px 14px}
+.pstats b{display:block;font-size:24px;font-stretch:80%;font-weight:800;white-space:nowrap}
+.pstats span{font-size:13px;color:var(--mut)}
+#pFig{position:relative;height:300px;border:1.5px solid var(--line);border-radius:14px;margin-bottom:20px;overflow:hidden}
+#pFig svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+@media(max-width:600px){#pFig{height:240px}}
+#pFig .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);padding:20px;text-align:center}
+table.pt{width:100%;border-collapse:collapse;font-size:15px}.pt td,.pt th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}.pt td.n{text-align:right;white-space:nowrap}
+.mb{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:start}
+.dish{width:150px;height:150px;border-radius:14px;object-fit:cover;background:var(--soft);display:block}
+.mosaic{display:grid!important;grid-template-columns:1fr 1fr;gap:4px;padding:6px;background:#fff!important;border:1.5px solid var(--line)}.mosaic img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
+.th{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#fff;border:1px solid var(--line);flex:none}
+.chip{display:inline-flex;align-items:center;gap:8px;padding-left:6px}
+.chip img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#fff;flex:none}
+.chip:disabled img{filter:grayscale(1)}
+.exi img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}
+.trainer .exi{padding:0;overflow:hidden;border-radius:14px}.trainer .exi img{width:100%;height:auto;max-height:340px;object-fit:contain;background:#eee}
+img.noimg{visibility:hidden}
+.ayuno{display:grid;grid-template-columns:170px minmax(0,1fr);gap:18px;align-items:center;background:var(--soft);border-radius:16px;padding:16px;margin:14px 0}
+.ayuno>img{width:170px;height:170px;object-fit:cover;border-radius:12px}
+.ayuno p{margin:6px 0 12px}
+.drinks,.warm{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.drinks figure,.warm figure{margin:0;text-align:center;font-size:13px;color:var(--mut)}
+.drinks img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#fff;display:block;margin-bottom:4px}
+.warm{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin:8px 0 18px}
+.warm img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block;margin-bottom:4px}
+.warm b{display:block;color:var(--ink);font-size:14px}
+.phead{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:18px;align-items:center}
+.phead img{width:140px;height:140px;object-fit:cover;border-radius:14px}
+.card{border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;margin:16px 0}
+.lock{border:1.5px dashed var(--line);border-radius:16px;padding:16px 18px;margin:16px 0;background:var(--soft)}
+.lock p{margin:6px 0 12px}
+.lk{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--ink);color:var(--bg);vertical-align:middle}
+.ok{font-size:14px;color:#1f8a5b;font-weight:800;margin-left:8px}
+.plist{margin:6px 0 14px;padding-left:20px}.plist li{margin:5px 0}
+.sw{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px dashed var(--line);cursor:pointer}
+.sw input{width:24px;height:24px;min-height:0;flex:none;margin-top:2px;accent-color:var(--tom)}
+.sw small{display:block;color:var(--mut);font-size:14px}
+.sw2{display:inline-block;width:16px;height:16px;border-radius:50%;border:3px solid;margin-right:6px;vertical-align:-3px}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:grid;place-items:end center;padding:12px}
+.sheet[hidden]{display:none}
+.sheetIn{background:var(--bg);color:var(--ink);border-radius:20px 20px 16px 16px;padding:22px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;max-width:90vw}
+.toast[hidden]{display:none}
+.retos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px}
+.reto{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;border:1.5px solid var(--line);border-radius:16px;padding:14px}
+.reto img{width:110px;height:110px;object-fit:cover;border-radius:10px}
+.reto h3{margin:0 0 4px}.reto p{margin:4px 0}
+.reto.locked{opacity:.6}
+.dots{display:grid;grid-template-columns:repeat(15,1fr);gap:3px;margin:8px 0}.dots i{display:block;aspect-ratio:1;border-radius:50%;background:var(--line)}.dots i.on{background:var(--tom)}
+.wkb{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end;height:130px}
+.wkb div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:13px;color:var(--mut)}
+.wkb i{display:block;width:60%;min-height:4px;background:var(--tom);border-radius:6px 6px 0 0}
+.wkb b{color:var(--ink);font-size:16px}
+.favl{list-style:none;margin:8px 0 0;padding:0}.favl li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line)}
+.favl small{display:block;color:var(--mut)}.favl li>span:last-child{display:flex;gap:6px}
+@media(max-width:600px){.reto{grid-template-columns:80px minmax(0,1fr)}.reto img{width:80px;height:80px}}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.sess{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hrow{grid-template-columns:minmax(0,1fr)}.hrow .art img{height:150px}.hrow .logo{width:44px;height:44px}.mb{grid-template-columns:minmax(0,1fr)!important}.dish{width:140px!important;height:140px!important}.ayuno{grid-template-columns:minmax(0,1fr)!important}.ayuno>img{width:100%!important;height:160px!important}.phead{grid-template-columns:minmax(0,1fr)!important}.phead img{display:none}.ex{grid-template-columns:minmax(0,1fr)}.ex .exi{width:min(100%,260px)}.exi svg{width:84px;height:53px}.cath .catb{margin-left:0;width:100%}.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kv{grid-template-columns:repeat(3,minmax(0,1fr))}.kv b{font-size:18px}.meal{grid-template-columns:minmax(0,1fr);gap:4px}.meal .t{font-size:26px}.meal .t span{display:inline;margin-left:8px}.sched{grid-template-columns:repeat(4,minmax(0,1fr))}.mac .row{grid-template-columns:6em minmax(0,1fr) 4.5em}}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .5s ease}}
+</style>
+</head>
+<body>
+<header class="band top">
+ <div class="wrap">
+  <div class="hrow"><div><h1><img class="logo" src="img/icono-a.png" alt="">NutriAyuno: tu plan de comida y ejercicio</h1>
+  <p class="lead">Rellena tus datos, marca lo que te gusta entre más de 120 ingredientes y elige tu ayuno. El menú, la rutina y la lista de la compra se ajustan solos.</p></div><div class="art"><img src="img/portada.jpg" alt="Plato saludable de pollo, arroz, brócoli y tomate junto a una pesa rusa y una cinta métrica"></div></div>
+  <div class="hero">
+   <form class="panel" id="perfil" onsubmit="return false">
+    <div class="grid2">
+     <label class="f">Peso (kg)<input id="peso" type="text" inputmode="decimal" autocomplete="off" value="82"></label>
+     <label class="f">Altura (cm)<input id="altura" type="number" min="130" max="220" value="176"></label>
+     <label class="f">Edad<input id="edad" type="number" min="14" max="90" value="42"></label>
+     <label class="f">Sexo<select id="sexo"><option value="h">Hombre</option><option value="m">Mujer</option></select></label>
+     <label class="f">Actividad diaria<select id="act">
+      <option value="1.2">Sedentaria (oficina, poco movimiento)</option>
+      <option value="1.375" selected>Ligera (camino, 1–3 entrenos/sem)</option>
+      <option value="1.55">Moderada (3–5 entrenos/sem)</option>
+      <option value="1.725">Alta (trabajo físico o 6–7 entrenos)</option></select></label>
+     <label class="f">Ritmo del déficit<select id="def">
+      <option value="0.15">Suave (−15%)</option>
+      <option value="0.2" selected>Moderado (−20%)</option>
+      <option value="0.25">Rápido (−25%)</option></select></label>
+     <label class="f">Ayuno intermitente<select id="ayuno">
+      <option value="0">Sin ayuno (4 comidas)</option>
+      <option value="12">12:12 (suave)</option>
+      <option value="14">14:10</option>
+      <option value="16" selected>16:8 (el más usado)</option>
+      <option value="18">18:6</option></select></label>
+     <label class="f">Nivel de ejercicio<select id="nivel">
+      <option value="0">Principiante</option><option value="1">Intermedio</option><option value="2">Avanzado</option></select></label>
+    </div>
+   </form>
+   <div class="panel res" aria-live="polite">
+    <div><div class="small" style="color:inherit;opacity:.75">Calorías diarias objetivo</div>
+     <div class="big" id="kcal">—</div></div>
+    <div class="bar" title="Mantenimiento frente a objetivo"><i id="barT" style="background:currentColor;width:80%"></i><i id="barD" style="background:#d9461f;width:20%"></i></div>
+    <div class="small" style="color:inherit;opacity:.8" id="barTxt"></div>
+    <div class="kv" id="kv"></div>
+    <div class="mac" id="mac"></div>
+    <div id="warn"></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist"><div class="wrap">
+ <button role="tab" data-t="menu" aria-selected="true">Menú semanal</button>
+ <button role="tab" data-t="gustos" aria-selected="false">Lo que me gusta</button>
+ <button role="tab" data-t="ejer" aria-selected="false">Ejercicio</button>
+ <button role="tab" data-t="compra" aria-selected="false">Lista de la compra</button>
+ <button role="tab" data-t="prog" aria-selected="false">Progreso</button>
+ <button role="tab" data-t="ajustes" aria-selected="false">Ajustes</button>
+</div></nav>
+
+<main>
+ <section class="band sec" id="s-menu"><div class="wrap">
+  <div class="actions" style="justify-content:space-between"><h2 id="menuTit">Menú</h2><button class="btn alt" id="regen">Otro menú distinto</button></div>
+  <div class="days seg" id="days"></div>
+  <p class="help"><b>Cómo funciona:</b> cada día suma justo las calorías de tu objetivo. Elige el día arriba. Si un plato no te apetece, toca <b>Cambiar esta comida</b>: cambia solo ese plato y el día sigue cuadrando. Toca <b>Cómo se prepara</b> para ver la receta paso a paso. Las fotos de los platos son de referencia.</p>
+  <div id="ayunoBox" class="ayuno" hidden><img src="img/d/2-16.jpg" alt="Plato vacío con un reloj: horas de ayuno"><div><h3>Tu ayuno</h3><p id="ayunoTxt"></p>
+   <div class="drinks"><figure><img src="img/x/agua.jpg" alt="">Agua</figure><figure><img src="img/x/cafe.jpg" alt="">Café solo</figure><figure><img src="img/x/infusion.jpg" alt="">Infusiones</figure><figure><img src="img/x/agualimon.jpg" alt="">Agua con limón</figure></div></div></div>
+  <div id="menuWarn"></div><div class="daysum" id="daysum"></div>
+  <div class="meals" id="meals"></div>
+  <div id="favs"></div>
+  <p class="small">Pesos en crudo salvo arroz, pasta, quinoa y legumbres (peso ya cocido). Cocina a la plancha, horno, vapor o airfryer; usa solo el aceite indicado. Agua, café e infusiones sin azúcar están permitidos durante el ayuno.</p>
+ </div></section>
+
+ <section class="band sec" id="s-gustos" hidden><div class="wrap">
+  <h2>Marca lo que te gusta</h2>
+  <p class="legend" style="font-size:15px">Toca un ingrediente para cambiarlo: <span class="chip">normal</span> → <span class="chip" data-s="fav">me encanta</span> (sale seguro en tu semana, y más a menudo) → <span class="chip" data-s="no">no me gusta</span> (no sale nunca).</p>
+  <h3 style="margin-top:18px">Tipo de dieta</h3>
+  <div class="tool seg" id="dietas"></div>
+  <div class="tool"><input id="buscar" type="search" placeholder="Buscar ingrediente…" aria-label="Buscar ingrediente"><button class="btn alt" id="reset">Restablecer todo</button></div>
+  <p id="gustoSum" style="font-size:15px"></p>
+  <div class="cats" id="cats"></div>
+ </div></section>
+
+ <section class="band sec" id="s-ejer" hidden><div class="wrap">
+  <div class="actions" style="justify-content:space-between"><h2>Calistenia en casa</h2>
+   <div class="seg" id="diasEj"><button data-d="3" aria-pressed="true">3 días</button><button data-d="4" aria-pressed="false">4 días</button><button data-d="5" aria-pressed="false">5 días</button></div></div>
+  <p class="help"><b>Cómo funciona:</b> elige cuántos días quieres entrenar. Los días en negro tocan sesión; el resto, camina. Pulsa <b>Empezar sesión</b> y la app te guía: qué ejercicio toca, cuántas repeticiones, y te cuenta el descanso con un aviso sonoro.</p>
+  <div class="sched" id="sched"></div>
+  <div class="tool"><button class="btn" data-train="A">Empezar sesión A</button><button class="btn" data-train="B">Empezar sesión B</button></div>
+  <div id="trainer" class="trainer" hidden aria-live="polite"></div>
+  <h3>Antes de empezar: calentamiento (5 minutos)</h3>
+  <div class="warm"><figure><img src="img/w/brazos.jpg" alt="" loading="lazy"><b>Círculos de brazos</b>30 segundos hacia delante y 30 hacia atrás</figure><figure><img src="img/w/jacks.jpg" alt="" loading="lazy"><b>Jumping jacks</b>2 tandas de 30 segundos</figure><figure><img src="img/w/cadera.jpg" alt="" loading="lazy"><b>Movilidad de cadera</b>10 círculos con cada pierna</figure></div>
+  <h3>Al terminar: estiramientos (5 minutos)</h3>
+  <div class="warm"><figure><img src="img/w/cuadriceps.jpg" alt="" loading="lazy"><b>Cuádriceps</b>30 segundos cada pierna</figure><figure><img src="img/w/isquios.jpg" alt="" loading="lazy"><b>Parte de atrás de las piernas</b>30 segundos, sin rebotes</figure><figure><img src="img/w/pecho.jpg" alt="" loading="lazy"><b>Pecho</b>30 segundos cada lado</figure></div>
+  <h3>Todos los días</h3>
+  <div class="warm"><figure><img src="img/w/caminar.jpg" alt="" loading="lazy"><b>Camina</b>8.000–10.000 pasos: es lo que más ayuda al déficit</figure><figure><img src="img/w/escalon.jpg" alt="" loading="lazy"><b>Usa las escaleras</b>Suma movimiento sin darte cuenta</figure></div>
+  <h3>Tus sesiones</h3>
+  <div class="sess" id="sess"></div>
+  
+  <p class="note" style="margin-top:20px"><b>Cómo progresar:</b> cuando completes todas las series en el máximo de repeticiones con buena técnica, pasa a la variante del siguiente nivel o añade una serie. Si un ejercicio duele (no confundir con esfuerzo), para y cambia a la versión más fácil.</p>
+  <div id="retos"></div>
+ </div></section>
+
+ <section class="band sec" id="s-prog" hidden><div class="wrap">
+  <h2>Tu progreso</h2>
+  <div class="phead"><p class="help"><b>Cómo funciona:</b> pésate una vez por semana, el mismo día y a la misma hora (mejor en ayunas y antes de desayunar). Guarda el peso aquí: la gráfica muestra tu evolución y <b>tu plan se recalcula solo</b> con el peso nuevo. Pon tu peso objetivo para saber cuánto te falta.</p><img src="img/w/bascula.jpg" alt="Hombre pesándose en una báscula"></div>
+  <div class="pform">
+   <label class="f">Fecha<input id="pFecha" type="date"></label>
+   <label class="f">Peso (kg)<input id="pPeso" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej.: 81,5"></label>
+   <button class="btn" id="pAdd">Guardar peso</button>
+   <label class="f">Peso objetivo (kg)<input id="pGoal" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej.: 75"></label>
+  </div>
+  <p class="small" id="pMsg"></p>
+  <div class="pstats" id="pStats"></div>
+  <div class="fig" id="pFig"><svg id="pChart" role="img" aria-label="Gráfica de tu peso"></svg></div>
+  <table class="pt stack" id="pTable"></table>
+  <div id="statsAdv"></div>
+ </div></section>
+
+ <section class="band sec" id="s-ajustes" hidden><div class="wrap">
+  <h2>Ajustes</h2>
+  <div id="avisos"></div>
+  <div id="premCard"></div>
+  <div id="temas"></div>
+  <div class="card"><h3>Tus datos</h3><p class="help">Todo se guarda solo en tu móvil: no hay cuentas, ni servidores, ni anuncios. Si desinstalas la app, se borra.</p><button class="btn" id="wipe">Borrar todos mis datos</button></div>
+ </div></section>
+
+ <section class="band sec" id="s-compra" hidden><div class="wrap">
+  <div class="actions" style="justify-content:space-between"><h2>Lista de la compra (7 días)</h2><button class="btn" id="copy">Copiar lista</button></div>
+  <p class="help" id="copyMsg">Todo lo que necesitas para los 7 días del menú, sumado y redondeado hacia arriba. Arroz, pasta y legumbres aparecen en peso crudo (lo que compras). Si cambias el menú o un plato, la lista se actualiza sola.</p>
+  <h3>¿Para cuántas personas compras?</h3><div class="tool seg" id="personas"></div>
+  <div class="shop" id="shop"></div>
+ </div></section>
+</main>
+<div id="premSheet" class="sheet" hidden><div class="sheetIn" id="premSheetBody"></div></div>
+<div id="toast" class="toast" hidden role="status"></div>
+
+<footer class="band" style="border-top:1.5px solid var(--line)"><div class="wrap small">
+ Cálculo con la fórmula de Mifflin-St Jeor y valores nutricionales medios por 100 g. Es una guía orientativa, no un consejo médico. El ayuno intermitente no se recomienda en embarazo o lactancia, menores de edad, diabetes con medicación, ni si has tenido problemas con la comida; en esos casos, o con cualquier enfermedad, consúltalo antes con tu médico.
+</div></footer>
+
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
