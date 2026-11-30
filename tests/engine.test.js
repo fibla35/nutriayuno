@@ -96,13 +96,23 @@ ok(P.eta==='2027-03-21','Progreso: fecha estimada '+P.eta);
 P=E.progress([{d:'2026-11-29',w:88},{d:'bad',w:80},{d:'2026-11-01',w:90}],'',0.4);ok(P.n===2&&P.first.w===90&&P.goal===null,'Progreso: orden y datos inválidos');
 P=E.progress([{d:'2026-11-01',w:79}],80,0.4);ok(P.reached===true,'Progreso: objetivo alcanzado');
 ok(E.progress([],80,.4).n===0,'Progreso vacío');
-// 3e) Lista de la compra para pareja (gratis) y para 3-4 (Premium)
-{E.setInp({peso:82,altura:176,edad:42,sexo:'h',act:1.375,def:.2,ayuno:16});E.setSt({diet:[],pref:{},swaps:{},seed:5,personas:1,premium:false});E.compute();E.buildWeek();
- const g=n=>{const o={};E.shopList().forEach(([,l])=>l.forEach(([, ,k,q])=>{o[k]=q}));return o},one=g();
- E.setSt({personas:2});const two=g();ok(Object.keys(one).every(k=>two[k]===one[k]*2),'En pareja la lista no es el doble');
- E.setSt({personas:3});const tf=g();ok(Object.keys(one).every(k=>tf[k]===one[k]*2),'Sin Premium, 3 personas no debe pasar de 2');
- E.setSt({personas:3,premium:true});const tp=g();ok(Object.keys(one).every(k=>tp[k]===one[k]*3),'Con Premium, 3 personas debe ser el triple');
- E.setSt({personas:1,premium:false})}
+// 3e) Lista de la compra en pareja: tu pareja suma según SUS calorías (gratis); 3-4 personas es Premium
+{const me={peso:82,altura:176,edad:42,sexo:'h',act:1.375,def:.2,ayuno:16};E.setInp(me);E.setSt({diet:[],pref:{},swaps:{},seed:5,personas:1,premium:false});E.compute();E.buildWeek();
+ const g=()=>{const o={};E.shopList().forEach(([,l])=>l.forEach(([, ,k,q])=>{o[k]=q}));return o},one=g(),near=(a,b)=>Math.abs(a-b)<1e-6*Math.max(1,b);
+ // pareja idéntica a ti = el doble exacto
+ E.setSt({personas:2,pareja:{sexo:'h',edad:42,peso:82,altura:176,act:1.375,dieta:1}});ok(E.shopMult()===2,'Pareja igual que tú: debe ser x2');
+ // pareja mujer 62 kg: Mifflin a mano
+ E.setSt({pareja:{sexo:'m',edad:39,peso:62,altura:163,act:1.375,dieta:1}});
+ const tP=Math.round((10*62+6.25*163-5*39-161)*1.375*0.8/10)*10,tMe=E.calc.t,flP=Math.max(tP,1200);
+ ok(E.parejaKcal()===flP,`Calorías de la pareja: ${E.parejaKcal()} vs ${flP} a mano`);
+ const f=1+Math.round(flP/tMe*100)/100,two=g();ok(near(E.shopMult(),f),'Factor de pareja incorrecto');
+ ok(Object.keys(one).every(k=>near(two[k],one[k]/1*f)),'La lista en pareja no suma las raciones de tu pareja');
+ // pareja que no quiere perder peso: mantenimiento (sin déficit)
+ E.setSt({pareja:{sexo:'m',edad:39,peso:62,altura:163,act:1.375,dieta:0}});const tm=Math.round((10*62+6.25*163-5*39-161)*1.375/10)*10;ok(E.parejaKcal()===tm,`Pareja en mantenimiento: ${E.parejaKcal()} vs ${tm}`);
+ // sin Premium no pasa de 2; con Premium 3 = tú + pareja + 1
+ E.setSt({personas:3});ok(near(E.shopMult(),1+E.parejaRatio()),'Sin Premium, 3 personas no debe pasar de pareja');
+ E.setSt({premium:true});ok(near(E.shopMult(),2+E.parejaRatio()),'Con Premium, 3 personas = tú + pareja + 1');
+ E.setSt({personas:1,premium:false});E.setInp(me);E.compute()}
 // 4) Favoritos aparecen más
 E.setInp({peso:80,altura:178,edad:35,sexo:'h',act:1.375,def:.2,ayuno:0});E.compute();
 let favHits=0,base=0;for(let s=1;s<=200;s++){E.setSt({diet:[],pref:{merluza:'fav'},seed:s,swaps:{}});favHits+=E.buildWeek().flat().flatMap(m=>m.items).filter(x=>x[0]==='merluza').length;
